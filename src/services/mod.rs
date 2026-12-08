@@ -48,7 +48,7 @@ where
     proxy.get_property(name).ok()
 }
 
-/// Runs a program without waiting for it (like Quickshell.execDetached).
+/// Runs a program without waiting for it.
 pub fn exec_detached(args: &[&str]) {
     let Some((program, rest)) = args.split_first() else { return };
     match std::process::Command::new(program)
@@ -73,15 +73,15 @@ pub fn state_home() -> std::path::PathBuf {
     std::env::var("XDG_STATE_HOME").map(Into::into).unwrap_or_else(|_| format!("{}/.local/state", home()).into())
 }
 
-/// Calls `changed` whenever `file` is written or replaced (inotify on its
-/// folder, so a file renamed into place counts). Runs forever; returns only
-/// if inotify is not available.
 /// One of the bar's helper scripts (wallpaper, GIF, OCR, night light), in
 /// ~/.config/bar/scripts; Hyprland and systemd call some of them too.
 pub fn script(name: &str) -> String {
     format!("{}/.config/bar/scripts/{name}", home())
 }
 
+/// Calls `changed` whenever `file` is written or replaced (inotify on its
+/// folder, so a file renamed into place counts). Runs forever; returns only
+/// if inotify is not available.
 pub fn watch_file(file: &std::path::Path, mut changed: impl FnMut()) {
     use rustix::fs::inotify;
     let Some(dir) = file.parent() else { return };

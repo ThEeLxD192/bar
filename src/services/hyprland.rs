@@ -98,6 +98,9 @@ pub fn spawn(hub: Arc<Hub>) {
                     hub.set(|s| &mut s.hypr, read());
                 }
             }
+            // The socket closed (Hyprland restarting): a pause, so a socket
+            // that accepts and drops at once can't spin this loop.
+            std::thread::sleep(Duration::from_secs(1));
         }
     });
 }
