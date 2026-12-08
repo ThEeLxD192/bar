@@ -192,7 +192,7 @@ pub fn popup(p: &mut super::popup::Popup) {
     }
 
     let mut found: Vec<_> = bt.devices.iter().filter(|d| !d.paired && d.has_name).collect();
-    found.sort_by(|a, b| a.name.to_lowercase().cmp(&b.name.to_lowercase()));
+    found.sort_by_key(|a| a.name.to_lowercase());
     if scanning && found.is_empty() {
         space(p, 8.0);
         ui::paragraph(p.ui, "Put the device in pairing mode.", theme::font(theme::FONT_SMALL), t.text_disabled());

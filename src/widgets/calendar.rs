@@ -245,7 +245,7 @@ pub fn popup(p: &mut Popup) {
             }
             let font = if is_today { theme::bold(theme::FONT_SMALL) } else { theme::font(theme::FONT_SMALL) };
             let color = if is_today { t.text_dark() } else if in_month { t.text_primary() } else { t.text_disabled() };
-            ui::text_centered(p.ui.painter(), cell.center(), &day.day().to_string(), font, color);
+            ui::text_centered(p.ui.painter(), cell.center(), day.day().to_string(), font, color);
             let items = reminders::on(&rem.list, day);
             if !items.is_empty() {
                 let dot = if is_today { t.text_dark() } else if items.iter().any(|r| r.is_alarm()) { t.yellow } else { t.mauve };

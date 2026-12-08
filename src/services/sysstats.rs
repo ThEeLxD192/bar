@@ -97,20 +97,18 @@ fn cpu_temp() -> Option<i32> {
         }
         for i in 1..10 {
             let label = std::fs::read_to_string(hw.join(format!("temp{i}_label"))).unwrap_or_default();
-            if label.is_empty() || matches!(label.trim(), "Tctl" | "Tdie" | "Package id 0" | "CPU") {
-                if let Some(v) = read_i64(hw.join(format!("temp{i}_input"))) {
+            if (label.is_empty() || matches!(label.trim(), "Tctl" | "Tdie" | "Package id 0" | "CPU"))
+                && let Some(v) = read_i64(hw.join(format!("temp{i}_input"))) {
                     return Some((v / 1000) as i32);
                 }
-            }
         }
     }
     for zone in std::fs::read_dir("/sys/class/thermal").ok()?.flatten().map(|e| e.path()) {
         let kind = std::fs::read_to_string(zone.join("type")).unwrap_or_default().to_lowercase();
-        if ["cpu", "processor", "package", "x86_pkg"].iter().any(|k| kind.contains(k)) {
-            if let Some(v) = read_i64(zone.join("temp")) {
+        if ["cpu", "processor", "package", "x86_pkg"].iter().any(|k| kind.contains(k))
+            && let Some(v) = read_i64(zone.join("temp")) {
                 return Some((v / 1000) as i32);
             }
-        }
     }
     None
 }
@@ -120,11 +118,10 @@ fn gpu_temp(card: &PathBuf) -> Option<i32> {
         for i in 1..10 {
             let label = std::fs::read_to_string(hw.join(format!("temp{i}_label"))).unwrap_or_default().to_lowercase();
             let label = label.trim();
-            if label == "edge" || label == "junction" || label == "gpu" || label.starts_with("gpu ") {
-                if let Some(v) = read_i64(hw.join(format!("temp{i}_input"))) {
+            if (label == "edge" || label == "junction" || label == "gpu" || label.starts_with("gpu "))
+                && let Some(v) = read_i64(hw.join(format!("temp{i}_input"))) {
                     return Some((v / 1000) as i32);
                 }
-            }
         }
     }
     None
@@ -154,13 +151,12 @@ fn unescape_mount(s: &str) -> String {
     let mut out = Vec::with_capacity(b.len());
     let mut i = 0;
     while i < b.len() {
-        if b[i] == b'\\' && i + 3 < b.len() {
-            if let Some(code) = std::str::from_utf8(&b[i + 1..i + 4]).ok().and_then(|d| u8::from_str_radix(d, 8).ok()) {
+        if b[i] == b'\\' && i + 3 < b.len()
+            && let Some(code) = std::str::from_utf8(&b[i + 1..i + 4]).ok().and_then(|d| u8::from_str_radix(d, 8).ok()) {
                 out.push(code);
                 i += 4;
                 continue;
             }
-        }
         out.push(b[i]);
         i += 1;
     }

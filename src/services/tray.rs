@@ -124,7 +124,7 @@ fn pixmap(list: Vec<(i32, i32, Vec<u8>)>) -> Option<Arc<egui::ColorImage>> {
         .filter(|(w, h, d)| *w > 0 && *h > 0 && d.len() >= (*w * *h * 4) as usize)
         .min_by_key(|(w, _, _)| (w - 64).abs())?;
     let mut rgba = Vec::with_capacity(data.len());
-    for px in data.chunks_exact(4).take((w * h) as usize) {
+    for px in data.as_chunks::<4>().0.iter().take((w * h) as usize) {
         rgba.extend_from_slice(&[px[1], px[2], px[3], px[0]]);
     }
     Some(Arc::new(egui::ColorImage::from_rgba_unmultiplied([w as usize, h as usize], &rgba)))

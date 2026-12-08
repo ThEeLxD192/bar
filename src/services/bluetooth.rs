@@ -89,8 +89,8 @@ fn read(conn: &zbus::blocking::Connection, busy: &HashMap<String, &'static str>)
     paths.sort_by(|a, b| a.as_str().cmp(b.as_str()));
     for path in paths {
         let ifaces = &objects[path];
-        if let Some(a) = ifaces.iter().find(|(k, _)| k.as_str() == "org.bluez.Adapter1").map(|(_, v)| v) {
-            if bt.adapter.is_none() {
+        if let Some(a) = ifaces.iter().find(|(k, _)| k.as_str() == "org.bluez.Adapter1").map(|(_, v)| v)
+            && bt.adapter.is_none() {
                 let state: String = get(a, "PowerState").unwrap_or_default();
                 bt.adapter = Some(Adapter {
                     path: path.to_string(),
@@ -100,7 +100,6 @@ fn read(conn: &zbus::blocking::Connection, busy: &HashMap<String, &'static str>)
                     blocked: state == "off-blocked",
                 });
             }
-        }
         if let Some(d) = ifaces.iter().find(|(k, _)| k.as_str() == "org.bluez.Device1").map(|(_, v)| v) {
             let address: String = get(d, "Address").unwrap_or_default();
             let name: Option<String> = get(d, "Name");
