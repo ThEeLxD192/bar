@@ -143,6 +143,9 @@ fn main() {
             Err(std::sync::mpsc::RecvTimeoutError::Disconnected) => break,
         };
         if app.is_disconnected() {
+            if app.is_gpu_lost() {
+                restart_after_gpu_loss();
+            }
             break;
         }
 
@@ -415,6 +418,22 @@ fn main() {
             }
         }
     }
+}
+
+/// The GPU was lost (driver reset) but Hyprland runs: this process can't
+/// draw again, a new one can. It replaces this one, same arguments; if the
+/// GPU is still gone, the new one fails to start instead of looping.
+fn restart_after_gpu_loss() {
+    use std::os::unix::process::CommandExt;
+    log::error!("GPU lost: starting the bar again");
+    std::thread::sleep(Duration::from_secs(2));
+    // The name it was started with (found in PATH again): current_exe()
+    // would be the deleted file after a reinstall.
+    let mut args = std::env::args_os();
+    let Some(exe) = args.next() else { return };
+    // Only returns if exec failed.
+    let e = std::process::Command::new(exe).args(args).exec();
+    log::error!("could not restart: {e}");
 }
 
 fn open_cheatsheet(app: &Application, output: &WlOutput) -> CheatsheetSurface {
