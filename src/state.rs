@@ -61,6 +61,9 @@ pub struct State {
     pub notes: services::notes::Notes,
     pub reminders: services::reminders::Reminders,
     pub tray_menu: Option<services::dbusmenu::Menu>,
+    /// The last tray menu asked for could not be read (the app did not
+    /// answer, or has no menu).
+    pub tray_menu_failed: bool,
     pub cheatsheet: services::cheatsheet::Cheatsheet,
     pub media: services::media::Media,
     pub audio: services::audio::Audio,

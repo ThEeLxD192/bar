@@ -393,15 +393,20 @@ pub fn elide_middle(ui: &Ui, text: &str, font: FontId, max_width: f32) -> String
         return text.to_owned();
     }
     let chars: Vec<char> = text.chars().collect();
-    let mut keep = chars.len();
-    while keep > 1 {
-        keep -= 1;
+    let elided = |keep: usize| -> String {
         let head = keep.div_ceil(2);
         let tail = keep / 2;
-        let s: String = chars[..head].iter().chain(['…'].iter()).chain(chars[chars.len() - tail..].iter()).collect();
-        if fits(&s) {
-            return s;
+        chars[..head].iter().chain(['…'].iter()).chain(chars[chars.len() - tail..].iter()).collect()
+    };
+    // The most characters that fit, by halves: a long title costs a few
+    // layouts, not one per character (each a new galley in egui's cache).
+    let (mut lo, mut hi) = (1, chars.len() - 1);
+    if hi >= lo && fits(&elided(lo)) {
+        while lo < hi {
+            let mid = (lo + hi).div_ceil(2);
+            if fits(&elided(mid)) { lo = mid } else { hi = mid - 1 }
         }
+        return elided(lo);
     }
     "…".into()
 }

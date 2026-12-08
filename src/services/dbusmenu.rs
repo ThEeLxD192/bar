@@ -126,12 +126,27 @@ struct Layout(i32, HashMap<String, OwnedValue>, Vec<OwnedValue>);
 /// Reads the menu of `item` into the state (`tray_menu`), off the main
 /// thread; `then` runs after (it opens the popup).
 pub fn open(hub: Arc<Hub>, item: &super::tray::Item) {
-    let Some(path) = item.menu.clone() else { return };
+    use std::sync::atomic::{AtomicU64, Ordering};
+    // Each request has a number: an answer that comes after a newer request
+    // (two items right-clicked quickly) is dropped, not shown for the other.
+    static LATEST: AtomicU64 = AtomicU64::new(0);
+    let mine = LATEST.fetch_add(1, Ordering::AcqRel) + 1;
+    let Some(path) = item.menu.clone() else {
+        hub.update(|s| {
+            s.tray_menu_failed = true;
+            true
+        });
+        return;
+    };
     let bus = item.bus.clone();
     let id = item.id.clone();
     crate::state::spawn("dbusmenu", move || {
         let menu = fetch(&bus, &path).map(|root| Menu { bus, path, item: id, root });
+        if LATEST.load(Ordering::Acquire) != mine {
+            return;
+        }
         hub.update(|s| {
+            s.tray_menu_failed = menu.is_none();
             s.tray_menu = menu;
             true
         });

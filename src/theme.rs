@@ -92,7 +92,8 @@ pub fn alpha(c: Color32, alpha: f32) -> Color32 {
 
 fn hex(value: &str) -> Option<Color32> {
     let v = value.strip_prefix('#')?;
-    if v.len() != 6 {
+    // ASCII only: slicing a multi-byte character would panic.
+    if v.len() != 6 || !v.is_ascii() {
         return None;
     }
     let c = |i: usize| u8::from_str_radix(&v[i..i + 2], 16).ok();

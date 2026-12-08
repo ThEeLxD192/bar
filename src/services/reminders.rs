@@ -327,17 +327,40 @@ impl Service {
         if json == self.last_json {
             return;
         }
-        self.last_json = json.clone();
         if let Some(dir) = path.parent() {
             let _ = std::fs::create_dir_all(dir);
         }
-        // Written whole, then renamed: the watcher never reads half a file.
+        // Written whole and synced, then renamed: the watcher never reads
+        // half a file, and a crash right after leaves the old or the new
+        // one, not an empty one.
         let tmp = path.with_extension("json.tmp");
-        if std::fs::write(&tmp, json).and_then(|_| std::fs::rename(&tmp, &path)).is_err() {
-            self.hub.update(|s| {
-                s.reminders.error = format!("Cannot write {}", path.display());
-                true
-            });
+        let written = (|| {
+            use std::io::Write;
+            let mut f = std::fs::File::create(&tmp)?;
+            f.write_all(json.as_bytes())?;
+            f.sync_all()?;
+            std::fs::rename(&tmp, &path)
+        })();
+        match written {
+            // Only what reached the disk counts as saved: after a failure
+            // (disk full) the next change tries again.
+            Ok(()) => {
+                self.last_json = json;
+                self.hub.update(|s| {
+                    let had = s.reminders.error.starts_with("Cannot write");
+                    if had {
+                        s.reminders.error.clear();
+                    }
+                    had
+                });
+            }
+            Err(_) => {
+                let _ = std::fs::remove_file(&tmp);
+                self.hub.update(|s| {
+                    s.reminders.error = format!("Cannot write {}", path.display());
+                    true
+                });
+            }
         }
     }
 

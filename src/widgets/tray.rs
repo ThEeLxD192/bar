@@ -163,7 +163,8 @@ fn menu_rows(p: &mut super::popup::Popup, menu: &crate::services::dbusmenu::Menu
 pub fn menu_popup(p: &mut super::popup::Popup) {
     let t = p.t;
     let Some(menu) = p.s.tray_menu.clone() else {
-        let g = ui::galley(p.ui, "Loading…", crate::theme::font(crate::theme::FONT_SMALL), t.text_disabled());
+        let text = if p.s.tray_menu_failed { "No menu" } else { "Loading…" };
+        let g = ui::galley(p.ui, text, crate::theme::font(crate::theme::FONT_SMALL), t.text_disabled());
         let (r, _) = p.ui.allocate_exact_size(vec2(p.ui.available_width(), MENU_ROW), Sense::hover());
         p.ui.painter().galley(pos2(r.left() + 10.0, r.center().y - g.size().y / 2.0), g, t.text_disabled());
         return;

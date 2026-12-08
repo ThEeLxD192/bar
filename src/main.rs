@@ -85,6 +85,12 @@ fn main() {
     // The bar in charge: not a test copy next to Quickshell (--overlay) nor
     // a snapshot. Only it fires reminders and rings alarms.
     let primary = !overlay && snapshot.is_none() && !args.iter().any(|a| a == "--snapshot-popup");
+    // One bar in charge: a second would draw over the first and ring every
+    // alarm twice. Its IPC socket answering means it is running.
+    if primary && std::os::unix::net::UnixStream::connect(services::ipc::socket_path()).is_ok() {
+        eprintln!("bar: already running (use --overlay for a test copy)");
+        std::process::exit(1);
+    }
     start_services(&hub, primary);
 
     if let Some(file) = snapshot {
@@ -247,6 +253,18 @@ fn main() {
         if popup.as_ref().is_some_and(|p| p.view.close) {
             want = Some(None);
         }
+        // Its monitor went away (or the compositor closed it): gone too, not
+        // kept drawing into a closed surface.
+        let popup_lost = popup.as_ref().is_some_and(|p| {
+            events.iter().any(|e| match e {
+                WaylandEvent::LayerShellClosed(l) => l == p.surface.get_content(),
+                WaylandEvent::OutputDestroyed(o) => *o == p.output,
+                _ => false,
+            })
+        });
+        if popup_lost {
+            want = Some(None);
+        }
         for (i, bar) in bars.iter_mut().enumerate() {
             for request in std::mem::take(&mut bar.view.requests) {
                 let kind = match request {
@@ -260,7 +278,10 @@ fn main() {
                         }
                         let found = hub.read().tray.items.iter().find(|i| i.id == item).cloned();
                         if let Some(found) = found {
-                            hub.update(|s| s.tray_menu.take().is_some());
+                            hub.update(|s| {
+                                s.tray_menu_failed = false;
+                                s.tray_menu.take().is_some()
+                            });
                             services::dbusmenu::open(hub.clone(), &found);
                             want = Some(Some((i, PopupKind::TrayMenu)));
                         }

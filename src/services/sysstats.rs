@@ -155,7 +155,7 @@ fn unescape_mount(s: &str) -> String {
     let mut i = 0;
     while i < b.len() {
         if b[i] == b'\\' && i + 3 < b.len() {
-            if let Ok(code) = u8::from_str_radix(&s[i + 1..i + 4], 8) {
+            if let Some(code) = std::str::from_utf8(&b[i + 1..i + 4]).ok().and_then(|d| u8::from_str_radix(d, 8).ok()) {
                 out.push(code);
                 i += 4;
                 continue;
