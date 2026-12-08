@@ -27,7 +27,8 @@ pub struct Power {
 static HUB: std::sync::OnceLock<Arc<Hub>> = std::sync::OnceLock::new();
 
 /// Runs the confirmed action; on failure the popup tells why, on success it
-/// closes.
+/// closes. Called while the popup draws, with the state locked: the state
+/// changes only from the thread.
 pub fn run(action: &str) {
     let Some(hub) = HUB.get().cloned() else { return };
     if action == "logout" {
@@ -49,12 +50,12 @@ pub fn run(action: &str) {
         _ => return,
     };
     let action = action.to_owned();
-    hub.update(|s| {
-        s.power.pending = true;
-        s.power.error.clear();
-        true
-    });
     std::thread::spawn(move || {
+        hub.update(|s| {
+            s.power.pending = true;
+            s.power.error.clear();
+            true
+        });
         let code = std::process::Command::new(&args[0]).args(&args[1..]).status().map(|s| s.code().unwrap_or(1)).unwrap_or(127);
         hub.update(|s| {
             s.power.pending = false;

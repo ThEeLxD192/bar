@@ -45,16 +45,24 @@ pub fn init(hub: Arc<Hub>) {
 }
 
 /// Starts recording after `delay` seconds: `output` names a monitor, or
-/// None to select a region.
+/// None to select a region. Called while the popup draws, with the state
+/// locked: the work runs on a thread of its own.
 pub fn start(delay: f32, output: Option<String>) {
     let Some(hub) = HUB.get().cloned() else { return };
-    if hub.read().gif.busy() {
-        return;
-    }
-    hub.update(|s| {
+    crate::state::spawn("gif", move || record(hub, delay, output));
+}
+
+fn record(hub: Arc<Hub>, delay: f32, output: Option<String>) {
+    let started = hub.update_with(|s| {
+        if s.gif.busy() {
+            return false;
+        }
         s.gif = Gif { phase: Phase::Starting, elapsed: 0 };
         true
     });
+    if !started {
+        return;
+    }
     let mut cmd = std::process::Command::new("bash");
     cmd.arg(super::script("gif-record.sh")).arg(format!("{delay}"));
     match &output {
@@ -74,30 +82,27 @@ pub fn start(delay: f32, output: Option<String>) {
         }
     };
     *PID.lock().unwrap() = Some(child.id());
-    let stdout = child.stdout.take();
-    crate::state::spawn("gif", move || {
-        if let Some(out) = stdout {
-            for line in std::io::BufReader::new(out).lines().map_while(Result::ok) {
-                let phase = match line.split(' ').next() {
-                    Some("recording") => Phase::Recording,
-                    Some("converting") => Phase::Converting,
-                    _ => continue,
-                };
-                hub.update(|s| {
-                    s.gif.phase = phase;
-                    true
-                });
-                if phase == Phase::Recording {
-                    tick(hub.clone());
-                }
+    if let Some(out) = child.stdout.take() {
+        for line in std::io::BufReader::new(out).lines().map_while(Result::ok) {
+            let phase = match line.split(' ').next() {
+                Some("recording") => Phase::Recording,
+                Some("converting") => Phase::Converting,
+                _ => continue,
+            };
+            hub.update(|s| {
+                s.gif.phase = phase;
+                true
+            });
+            if phase == Phase::Recording {
+                tick(hub.clone());
             }
         }
-        let _ = child.wait();
-        *PID.lock().unwrap() = None;
-        hub.update(|s| {
-            s.gif = Gif::default();
-            true
-        });
+    }
+    let _ = child.wait();
+    *PID.lock().unwrap() = None;
+    hub.update(|s| {
+        s.gif = Gif::default();
+        true
     });
 }
 
@@ -120,8 +125,14 @@ fn tick(hub: Arc<Hub>) {
     });
 }
 
-/// Recording: stops it (the GIF is saved). Starting: cancels it.
+/// Recording: stops it (the GIF is saved). Starting: cancels it. Called
+/// while the bar draws, with the state locked: it reads the state from a
+/// thread.
 pub fn stop() {
+    std::thread::spawn(stop_now);
+}
+
+fn stop_now() {
     let Some(hub) = HUB.get() else { return };
     let phase = hub.read().gif.phase;
     let Some(pid) = *PID.lock().unwrap() else { return };
@@ -142,5 +153,5 @@ pub fn stop() {
 /// The keybind: stops a recording, or starts one of a region.
 pub fn toggle_region() {
     let recording = HUB.get().is_some_and(|h| h.read().gif.phase == Phase::Recording);
-    if recording { stop() } else { start(0.0, None) }
+    if recording { stop_now() } else { start(0.0, None) }
 }
