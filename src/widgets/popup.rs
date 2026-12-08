@@ -24,7 +24,7 @@ pub fn kind_from_name(name: &str) -> Option<PopupKind> {
     use PopupKind::*;
     let all = [
         Calendar, Network, Bluetooth, SysStats, Weather, Media, Volume, Notes, Clipboard, Screenshot, NightLight, Wallpaper,
-        Notifications, Power, TrayMenu,
+        Notifications, Power, TrayMenu, Updates,
     ];
     all.into_iter().find(|k| format!("{k:?}").eq_ignore_ascii_case(name))
 }
@@ -47,6 +47,7 @@ pub fn width(kind: PopupKind) -> f32 {
         PopupKind::Wallpaper => super::buttons::wallpaper_width(),
         PopupKind::Bluetooth => 280.0,
         PopupKind::Volume => 250.0,
+        PopupKind::Updates => 280.0,
     }
 }
 
@@ -161,6 +162,7 @@ impl PopupView {
                 PopupKind::Notes => super::notes::popup(&mut p),
                 PopupKind::Calendar => super::calendar::popup(&mut p),
                 PopupKind::TrayMenu => super::tray::menu_popup(&mut p),
+                PopupKind::Updates => super::updates::popup(&mut p),
             }
         }
         let used = child.min_rect();

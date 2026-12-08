@@ -243,7 +243,7 @@ fn menu_item(p: &mut super::popup::Popup, icon: &str, icon_color: egui::Color32,
 }
 
 /// A wide filled button (Yes / No); returns true when clicked.
-fn wide_button(p: &mut super::popup::Popup, rect: egui::Rect, id: egui::Id, label: &str, fg: egui::Color32, bg: egui::Color32, hover_bg: egui::Color32, enabled: bool) -> bool {
+pub(super) fn wide_button(p: &mut super::popup::Popup, rect: egui::Rect, id: egui::Id, label: &str, fg: egui::Color32, bg: egui::Color32, hover_bg: egui::Color32, enabled: bool) -> bool {
     let resp = p.ui.interact(rect, id, if enabled { egui::Sense::click() } else { egui::Sense::hover() });
     let hovered = resp.hovered();
     let resp = if enabled { resp.on_hover_cursor(egui::CursorIcon::PointingHand) } else { resp };

@@ -19,6 +19,7 @@ pub mod reminders;
 pub mod notifications;
 pub mod sysstats;
 pub mod tray;
+pub mod updates;
 pub mod wallpapers;
 pub mod weather;
 

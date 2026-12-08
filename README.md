@@ -15,15 +15,20 @@ One bar per monitor. Each pill opens a popup:
 - Notes, clipboard history (cliphist), screenshots and GIFs, night light,
   wallpapers (with a palette from matugen), notifications and power menu
 - A keybinds cheatsheet, read from `hyprctl binds`
+- Updates of itself, launcher, notifications, stickynotes and diskmap from
+  their GitHub releases: a pill shows when there are, one click installs
+  them in `~/.local/bin` and restarts what runs
 
 ## Build
 
-It uses egui-wayland and [egui-theme](https://github.com/ThEeLxD192/egui-theme)
-by path, so clone them next to this folder:
+It uses egui-wayland, [egui-theme](https://github.com/ThEeLxD192/egui-theme)
+and [release-updater](https://github.com/ThEeLxD192/release-updater) by path,
+so clone them next to this folder:
 
 ```
 git clone https://github.com/ThEeLxD192/egui-wayland
 git clone https://github.com/ThEeLxD192/egui-theme
+git clone https://github.com/ThEeLxD192/release-updater
 git clone https://github.com/ThEeLxD192/bar
 cd bar && cargo build --release
 install -m755 target/release/bar ~/.local/bin/bar
@@ -70,6 +75,7 @@ Reminders are kept in `~/.local/share/bar/reminders.json`.
 
 ```
 bar                              the bar (reserves 37 px at the top)
+bar --version                    print the version
 bar --overlay                    the same, reserving no space (for testing)
 bar ipc <popup> toggle|open|close
 bar --snapshot out.png           draws the bar off screen

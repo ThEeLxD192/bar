@@ -40,6 +40,7 @@ pub enum PopupKind {
     Notifications,
     Power,
     TrayMenu,
+    Updates,
 }
 
 #[derive(Default)]
@@ -69,6 +70,7 @@ pub struct State {
     pub audio: services::audio::Audio,
     pub tray: services::tray::Tray,
     pub gif: services::gif::Gif,
+    pub updates: services::updates::Updates,
     /// Popups open on any bar: services poll what only a popup shows while
     /// it is open (Quickshell's ServiceViewer).
     pub open_popups: HashSet<PopupKind>,

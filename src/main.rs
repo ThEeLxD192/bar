@@ -76,6 +76,10 @@ fn main() {
     let overlay = args.iter().any(|a| a == "--overlay");
     let snapshot = args.iter().position(|a| a == "--snapshot").and_then(|i| args.get(i + 1).cloned());
 
+    if matches!(args.first().map(String::as_str), Some("-V" | "--version")) {
+        println!("bar {}", env!("CARGO_PKG_VERSION"));
+        return;
+    }
     if args.first().map(String::as_str) == Some("ipc") {
         std::process::exit(services::ipc::call(&args[1..]));
     }
@@ -464,6 +468,7 @@ fn popup_opened(hub: &Hub, kind: PopupKind) {
         PopupKind::Wallpaper => services::wallpapers::send(services::wallpapers::Cmd::Refresh),
         PopupKind::Clipboard => services::clipboard::send(services::clipboard::Cmd::Refresh),
         PopupKind::Notes => services::notes::refresh(),
+        PopupKind::Updates => services::updates::wake(),
         _ => {}
     }
 }
@@ -572,6 +577,7 @@ fn start_services(hub: &Arc<Hub>, primary: bool) {
     services::audio::spawn(hub.clone());
     services::media::spawn(hub.clone());
     services::tray::spawn(hub.clone());
+    services::updates::spawn(hub.clone());
 }
 
 fn open_bar(app: &Application, output: WlOutput, overlay: bool) -> BarSurface {

@@ -18,5 +18,5 @@ jobs:
     uses: ThEeLxD192/shared-rust-workflows/.github/workflows/rust-build.yml@v1
     with:
       binaries: bar
-      siblings: egui-theme egui-wayland
+      siblings: egui-theme egui-wayland release-updater
       apt_packages: "libwayland-dev libxkbcommon-dev pkg-config libpulse-dev libssl-dev"

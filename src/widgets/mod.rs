@@ -15,6 +15,7 @@ pub mod notifications;
 pub mod popup;
 pub mod sysstats;
 pub mod tray;
+pub mod updates;
 pub mod volume;
 pub mod weather;
 pub mod workspaces;
@@ -124,11 +125,13 @@ impl BarView {
         // Center: workspaces.
         workspaces::pill(&mut bar, full.center().x, center_y);
 
-        // Right, from the edge inwards: power, notifications, wallpaper,
-        // night light, screenshot, clipboard, notes, tray, volume, media.
+        // Right, from the edge inwards: power, notifications, updates (only
+        // when there are), wallpaper, night light, screenshot, clipboard,
+        // notes, tray, volume, media.
         let mut right = Cursor { x: full.right() - 12.0, rtl: true, center_y, spacing: 8.0 };
         buttons::power(&mut bar, &mut right);
         notifications::pill(&mut bar, &mut right);
+        updates::pill(&mut bar, &mut right);
         buttons::wallpaper(&mut bar, &mut right);
         buttons::nightlight(&mut bar, &mut right);
         buttons::screenshot(&mut bar, &mut right);
