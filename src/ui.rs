@@ -127,12 +127,15 @@ pub fn text_centered(painter: &Painter, center: Pos2, text: impl Into<String>, f
 }
 
 /// One piece of a row in a pill.
+/// Draws a `Part::Custom` in its box.
+pub type DrawFn = Box<dyn FnOnce(&Painter, Rect)>;
+
 pub enum Part {
     Text(Arc<Galley>),
     /// Empty room.
     Gap(f32),
     /// Something drawn by hand in a box of this size.
-    Custom(egui::Vec2, Box<dyn FnOnce(&Painter, Rect)>),
+    Custom(egui::Vec2, DrawFn),
 }
 
 impl Part {

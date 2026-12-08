@@ -106,9 +106,12 @@ fn section_of(b: &Bind, dispatcher: &str) -> &'static str {
     "Other"
 }
 
+/// One section's binds: (modmask, text) → keys.
+type SectionBinds = Vec<(u32, String, Vec<String>)>;
+
 fn build(binds: Vec<Bind>) -> Vec<Section> {
     // Per section: (modmask, text) → keys, in order of appearance.
-    let mut by_section: Vec<(&str, Vec<(u32, String, Vec<String>)>)> = ORDER.iter().map(|t| (*t, Vec::new())).collect();
+    let mut by_section: Vec<(&str, SectionBinds)> = ORDER.iter().map(|t| (*t, Vec::new())).collect();
     for b in binds.iter().filter(|b| b.submap.is_empty()) {
         let dispatcher = b.dispatcher.strip_prefix("HL.Dispatcher(").and_then(|d| d.strip_suffix(')')).unwrap_or(&b.dispatcher).to_owned();
         let text = if b.has_description && !b.description.is_empty() { b.description.clone() } else { dispatcher.clone() };

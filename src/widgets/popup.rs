@@ -55,6 +55,9 @@ pub fn padding(kind: PopupKind) -> f32 {
     if kind == PopupKind::TrayMenu { 6.0 } else { theme::POPUP_PADDING }
 }
 
+/// A change to the shared state, made after the frame.
+pub type Change = Box<dyn FnOnce(&mut State) + Send>;
+
 /// A popup's own state; it lives while the popup is open.
 pub struct PopupView {
     pub kind: PopupKind,
@@ -73,7 +76,7 @@ pub struct PopupView {
     pub close: bool,
     /// Changes to the shared state, made after the frame (the state is
     /// locked while it draws).
-    pub changes: Vec<Box<dyn FnOnce(&mut State) + Send>>,
+    pub changes: Vec<Change>,
 }
 
 /// What a popup's inside draws with.

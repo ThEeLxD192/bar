@@ -3,6 +3,7 @@
 
 use crate::state::Hub;
 use crate::state::PopupKind;
+use std::path::Path;
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::Duration;
@@ -113,7 +114,7 @@ fn cpu_temp() -> Option<i32> {
     None
 }
 
-fn gpu_temp(card: &PathBuf) -> Option<i32> {
+fn gpu_temp(card: &Path) -> Option<i32> {
     for hw in std::fs::read_dir(card.join("device/hwmon")).ok()?.flatten().map(|e| e.path()) {
         for i in 1..10 {
             let label = std::fs::read_to_string(hw.join(format!("temp{i}_label"))).unwrap_or_default().to_lowercase();
@@ -234,7 +235,7 @@ pub fn spawn(hub: Arc<Hub>) {
             let ram = ram();
             let details = hub.is_open(PopupKind::SysStats);
             let (cpu_temp, gpu_temp, disks, battery) = if details {
-                (cpu_temp(), card.as_ref().and_then(gpu_temp), disks(), battery())
+                (cpu_temp(), card.as_deref().and_then(gpu_temp), disks(), battery())
             } else {
                 let s = hub.read();
                 (s.stats.cpu_temp, s.stats.gpu_temp, s.stats.disks.clone(), s.stats.battery.clone())

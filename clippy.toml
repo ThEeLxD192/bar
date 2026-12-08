@@ -1,0 +1,3 @@
+# The widgets draw with plain functions that take what they draw (painter,
+# rect, state, colors…): up to 10 arguments is normal here.
+too-many-arguments-threshold = 10
