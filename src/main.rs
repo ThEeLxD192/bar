@@ -417,8 +417,11 @@ fn main() {
             if p.configured && (h != p.height || w != p.width) && p.view.content_height > 0.0 {
                 p.height = h;
                 p.width = w;
-                p.surface.get_content().set_size(p.width, h);
-                p.surface.get_content().commit();
+                // The new size goes with a frame drawn at it (one commit):
+                // alone, the compositor shows the old frame in the new box.
+                let state = hub.read();
+                let PopupSurface { surface, view, .. } = p;
+                surface.resize(&mut app, w, h, &mut |ui| view.ui(ui, &state));
             }
         }
     }
