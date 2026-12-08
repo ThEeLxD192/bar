@@ -41,10 +41,20 @@ The helper scripts (wallpaper, GIF, OCR, night light) are read from
 mkdir -p ~/.config/bar && ln -s "$PWD/scripts" ~/.config/bar/scripts
 ```
 
-In `hyprland.lua` (or `hyprland.conf`), start it and bind its popups:
+Start it with the session as a systemd user service, which starts it again
+if it crashes (programs it opened are left running). It needs a session that
+reaches `graphical-session.target`, as uwsm's does:
+
+```
+install -m644 extra/bar.service ~/.config/systemd/user/
+systemctl --user enable --now bar.service
+```
+
+Without uwsm, start it from Hyprland instead (`hl.exec_cmd("bar")`).
+
+In `hyprland.lua` (or `hyprland.conf`), bind its popups:
 
 ```lua
-hl.exec_cmd("uwsm app -- bar")
 hl.bind(mainMod .. " + SHIFT + V", hl.dsp.exec_cmd("bar ipc clipboard toggle"))
 hl.bind(mainMod .. " + S", hl.dsp.exec_cmd("bar ipc screenshot toggle"))
 hl.bind(mainMod .. " + slash", hl.dsp.exec_cmd("bar ipc cheatsheet toggle"))
